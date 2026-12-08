@@ -15,7 +15,9 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.crash.CrashException;
@@ -114,9 +116,9 @@ public class KitInventory implements Inventory {
         for (int i = 0; i < this.main.size(); ++i) {
             if (!this.main.get(i).isEmpty()) {
                 var nbtCompound = new NbtCompound();
-                nbtCompound.putByte("Slot", (byte)i);
+                nbtCompound.putByte("Slot", (byte) i);
                 nbtList.add(
-                    this.main.get(i).toNbt(world.getRegistryManager(), nbtCompound)
+                    toNbt(this.main.get(i))
                 );
             }
         }
@@ -124,9 +126,9 @@ public class KitInventory implements Inventory {
         for (int i = 0; i < this.armor.size(); ++i) {
             if (!this.armor.get(i).isEmpty()) {
                 var nbtCompound = new NbtCompound();
-                nbtCompound.putByte("Slot", (byte)(i + 100));
+                nbtCompound.putByte("Slot", (byte) (i + 100));
                 nbtList.add(
-                    this.armor.get(i).toNbt(world.getRegistryManager(), nbtCompound)
+                    toNbt(this.armor.get(i))
                 );
             }
         }
@@ -134,14 +136,18 @@ public class KitInventory implements Inventory {
         for (int i = 0; i < this.offHand.size(); ++i) {
             if (!this.offHand.get(i).isEmpty()) {
                 var nbtCompound = new NbtCompound();
-                nbtCompound.putByte("Slot", (byte)(i + 150));
+                nbtCompound.putByte("Slot", (byte) (i + 150));
                 nbtList.add(
-                    this.offHand.get(i).toNbt(world.getRegistryManager(), nbtCompound)
+                    toNbt(this.offHand.get(i))
                 );
             }
         }
 
         return nbtList;
+    }
+
+    private NbtElement toNbt(ItemStack itemStack) {
+        return ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, itemStack).getOrThrow();
     }
 
     public void readNbt(NbtList nbtList, World world) {
